@@ -1,0 +1,161 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Styles.Resources>
+    <!-- ONI 深空工业主题色板 -->
+    <Color x:Key="OniBgDeep">#0B1120</Color>
+    <Color x:Key="OniBgSurface">#111827</Color>
+    <Color x:Key="OniBgCard">#162033</Color>
+    <Color x:Key="OniBgCardHover">#1E293B</Color>
+    <Color x:Key="OniBorder">#263348</Color>
+    <Color x:Key="OniBorderAccent">#38BDF8</Color>
+    <Color x:Key="OniAccent">#0EA5E9</Color>
+    <Color x:Key="OniAccentWarm">#F59E0B</Color>
+    <Color x:Key="OniAccentGreen">#10B981</Color>
+    <Color x:Key="OniAccentPurple">#A855F7</Color>
+    <Color x:Key="OniTextPrimary">#F1F5F9</Color>
+    <Color x:Key="OniTextSecondary">#94A3B8</Color>
+    <Color x:Key="OniTextMuted">#64748B</Color>
+
+    <SolidColorBrush x:Key="OniBgDeepBrush" Color="{StaticResource OniBgDeep}" />
+    <SolidColorBrush x:Key="OniBgSurfaceBrush" Color="{StaticResource OniBgSurface}" />
+    <SolidColorBrush x:Key="OniBgCardBrush" Color="{StaticResource OniBgCard}" />
+    <SolidColorBrush x:Key="OniBgCardHoverBrush" Color="{StaticResource OniBgCardHover}" />
+    <SolidColorBrush x:Key="OniBorderBrush" Color="{StaticResource OniBorder}" />
+    <SolidColorBrush x:Key="OniAccentBrush" Color="{StaticResource OniAccent}" />
+    <SolidColorBrush x:Key="OniAccentWarmBrush" Color="{StaticResource OniAccentWarm}" />
+    <SolidColorBrush x:Key="OniAccentGreenBrush" Color="{StaticResource OniAccentGreen}" />
+    <SolidColorBrush x:Key="OniAccentPurpleBrush" Color="{StaticResource OniAccentPurple}" />
+    <SolidColorBrush x:Key="OniTextPrimaryBrush" Color="{StaticResource OniTextPrimary}" />
+    <SolidColorBrush x:Key="OniTextSecondaryBrush" Color="{StaticResource OniTextSecondary}" />
+    <SolidColorBrush x:Key="OniTextMutedBrush" Color="{StaticResource OniTextMuted}" />
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{StaticResource OniBgDeepBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource OniTextPrimaryBrush}" />
+    <Setter Property="FontFamily" Value="Microsoft YaHei UI, Inter, Segoe UI, sans-serif" />
+  </Style>
+
+  <!-- 通用卡片容器 -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{StaticResource OniBgCardBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource OniBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="14" />
+  </Style>
+
+  <!-- 统计指标小卡片 -->
+  <Style Selector="Border.stat-card">
+    <Setter Property="Background" Value="#131D30" />
+    <Setter Property="BorderBrush" Value="{StaticResource OniBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="14,10" />
+  </Style>
+
+  <!-- 左侧导航按钮 -->
+  <Style Selector="ListBox.nav-list">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="ListBox.nav-list ListBoxItem">
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="Margin" Value="0,2" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="ListBox.nav-list ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1A263C" />
+  </Style>
+
+  <Style Selector="ListBox.nav-list ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1E3A5F" />
+  </Style>
+
+  <!-- 标签切换芯片 ToggleButton -->
+  <Style Selector="ToggleButton.tag-chip">
+    <Setter Property="Background" Value="#1B263B" />
+    <Setter Property="BorderBrush" Value="#2D3E58" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="Margin" Value="0,0,6,6" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="#CBD5E1" />
+  </Style>
+
+  <Style Selector="ToggleButton.tag-chip:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#243450" />
+    <Setter Property="BorderBrush" Value="#38BDF8" />
+  </Style>
+
+  <Style Selector="ToggleButton.tag-chip:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="#0369A1" />
+    <Setter Property="BorderBrush" Value="#38BDF8" />
+    <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <!-- 强调按钮 -->
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="#0284C7" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#0EA5E9" />
+  </Style>
+
+  <Style Selector="Button.subtle">
+    <Setter Property="Background" Value="#1E293B" />
+    <Setter Property="BorderBrush" Value="#334155" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="#E2E8F0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="10,5" />
+  </Style>
+
+  <Style Selector="Button.subtle:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#293850" />
+  </Style>
+
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="#3F1D26" />
+    <Setter Property="BorderBrush" Value="#7F1D1D" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="#FCA5A5" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#7F1D1D" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <!-- DataGrid 质感优化 -->
+  <Style Selector="DataGrid">
+    <Setter Property="Background" Value="#111827" />
+    <Setter Property="RowBackground" Value="#111827" />
+    <Setter Property="BorderBrush" Value="{StaticResource OniBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    <Setter Property="HorizontalGridLinesBrush" Value="#1E293B" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="RowHeight" Value="38" />
+  </Style>
+
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="Background" Value="#162033" />
+    <Setter Property="Foreground" Value="#94A3B8" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="10,8" />
+  </Style>
+</Styles>

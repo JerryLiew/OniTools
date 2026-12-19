@@ -1,0 +1,117 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:OniTools.ViewModels"
+        xmlns:views="using:OniTools.Views"
+        x:Class="OniTools.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="OniTools — 缺氧辅助工具箱"
+        Width="1420"
+        Height="880"
+        MinWidth="1080"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid ColumnDefinitions="248,*">
+    <!-- 左侧多菜单导航栏 -->
+    <Border Grid.Column="0"
+            Background="{StaticResource OniBgSurfaceBrush}"
+            BorderBrush="{StaticResource OniBorderBrush}"
+            BorderThickness="0,0,1,0"
+            Padding="14,18">
+      <DockPanel>
+        <!-- Brand Header -->
+        <StackPanel DockPanel.Dock="Top" Margin="6,0,6,20" Spacing="4">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Border Width="34" Height="34" CornerRadius="9" Background="#0369A1">
+              <TextBlock Text="O₂"
+                         FontSize="15"
+                         FontWeight="Bold"
+                         Foreground="White"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="OniTools"
+                         FontSize="19"
+                         FontWeight="Bold"
+                         Foreground="{StaticResource OniTextPrimaryBrush}" />
+              <TextBlock Text="缺氧热力学与数据助手"
+                         FontSize="11"
+                         Foreground="{StaticResource OniTextSecondaryBrush}" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 底部版本与架构提示 -->
+        <Border DockPanel.Dock="Bottom"
+                Background="#141F33"
+                BorderBrush="{StaticResource OniBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="10,8"
+                Margin="2,12,2,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="模块化导航架构"
+                       FontSize="11"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource OniTextSecondaryBrush}" />
+            <TextBlock Text="Avalonia 12 · .NET 11 · C# Latest"
+                       FontSize="10"
+                       Foreground="{StaticResource OniTextMutedBrush}" />
+          </StackPanel>
+        </Border>
+
+        <!-- 菜单列表 -->
+        <StackPanel Spacing="6">
+          <TextBlock Text="功能模块"
+                     FontSize="11"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource OniTextMutedBrush}"
+                     Margin="8,0,0,4" />
+
+          <ListBox Classes="nav-list"
+                   ItemsSource="{Binding NavigationItems}"
+                   SelectedItem="{Binding SelectedNavigationItem}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavigationItem">
+                <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                  <Border Grid.Column="0"
+                          Width="32" Height="32"
+                          CornerRadius="7"
+                          Background="#1B2840">
+                    <TextBlock Text="{Binding IconGlyph}"
+                               FontSize="15"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Title}"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource OniTextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Subtitle}"
+                               FontSize="11"
+                               Foreground="{StaticResource OniTextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- 右侧持久页面视图区（切换页面保留状态且避免控件卸载引起的绑定重置） -->
+    <Border Grid.Column="1" Background="{StaticResource OniBgDeepBrush}">
+      <Grid>
+        <Grid IsVisible="{Binding IsElementsPageVisible}">
+          <views:ElementsView DataContext="{Binding ElementsPage}" />
+        </Grid>
+        <Grid IsVisible="{Binding IsThermalPageVisible}">
+          <views:ThermalCalculatorView DataContext="{Binding ThermalPage}" />
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

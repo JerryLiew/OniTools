@@ -1,0 +1,428 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OniTools.ViewModels"
+             xmlns:models="using:OniTools.Models"
+             xmlns:conv="using:OniTools.Converters"
+             x:Class="OniTools.Views.ThermalCalculatorView"
+             x:DataType="vm:ThermalCalculatorViewModel"
+             x:Name="ThermalPageRoot">
+
+  <UserControl.DataTemplates>
+    <!-- 递归模板：串联 / 并联组合节点 -->
+    <DataTemplate DataType="{x:Type models:ThermalGroupNode}">
+      <Border Background="#121B2E"
+              BorderBrush="#2C3E5A"
+              BorderThickness="1.5"
+              CornerRadius="10"
+              Padding="12"
+              Margin="0,4">
+        <StackPanel Spacing="10">
+          <!-- 组头部：串并联切换、实时汇总、加块/加子组/删组 -->
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Command="{Binding #ThermalPageRoot.((vm:ThermalCalculatorViewModel)DataContext).ToggleGroupConnectionCommand, FallbackValue={x:Null}}"
+                      CommandParameter="{Binding}"
+                      Background="{Binding IsSeries, Converter={x:Static conv:BoolToAccentBrushConverter.Instance}}"
+                      Foreground="White"
+                      FontWeight="SemiBold"
+                      FontSize="12"
+                      CornerRadius="14"
+                      Padding="10,4"
+                      Content="{Binding ConnectionBadge}"
+                      ToolTip.Tip="点击在串联 (Series) 与并联 (Parallel) 之间切换" />
+
+              <TextBlock Text="{Binding Label}"
+                         FontWeight="SemiBold"
+                         FontSize="13.5"
+                         VerticalAlignment="Center" />
+
+              <TextBlock Text="{Binding ConnectionHint}"
+                         FontSize="11"
+                         Foreground="{StaticResource OniTextMutedBrush}"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- 组实时热阻与热流 -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <TextBlock FontSize="11.5" Foreground="#94A3B8">
+                <Run Text="R = " />
+                <Run Text="{Binding ResistanceDisplay}" Foreground="#E2E8F0" FontWeight="SemiBold" />
+              </TextBlock>
+              <TextBlock FontSize="11.5" Foreground="#94A3B8">
+                <Run Text="ΔT = " />
+                <Run Text="{Binding DeltaTDisplay}" Foreground="#F59E0B" FontWeight="SemiBold" />
+              </TextBlock>
+              <TextBlock FontSize="11.5" Foreground="#94A3B8">
+                <Run Text="Q = " />
+                <Run Text="{Binding HeatFlowDisplay}" Foreground="#38BDF8" FontWeight="SemiBold" />
+              </TextBlock>
+            </StackPanel>
+
+            <!-- 组操作按钮 -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="primary"
+                      FontSize="11.5"
+                      Padding="8,4"
+                      Content="+ 材质块"
+                      Command="{Binding #ThermalPageRoot.((vm:ThermalCalculatorViewModel)DataContext).AddBlockToGroupCommand, FallbackValue={x:Null}}"
+                      CommandParameter="{Binding}" />
+              <Button Classes="subtle"
+                      FontSize="11.5"
+                      Padding="8,4"
+                      Content="+ 串联组"
+                      Command="{Binding #ThermalPageRoot.((vm:ThermalCalculatorViewModel)DataContext).AddSeriesSubGroupCommand, FallbackValue={x:Null}}"
+                      CommandParameter="{Binding}" />
+              <Button Classes="subtle"
+                      FontSize="11.5"
+                      Padding="8,4"
+                      Content="+ 并联组"
+                      Command="{Binding #ThermalPageRoot.((vm:ThermalCalculatorViewModel)DataContext).AddParallelSubGroupCommand, FallbackValue={x:Null}}"
+                      CommandParameter="{Binding}" />
+              <Button Classes="danger"
+                      FontSize="11.5"
+                      Padding="7,4"
+                      Content="删除"
+                      Command="{Binding #ThermalPageRoot.((vm:ThermalCalculatorViewModel)DataContext).RemoveNodeCommand, FallbackValue={x:Null}}"
+                      CommandParameter="{Binding}" />
+            </StackPanel>
+          </Grid>
+
+          <!-- 子节点列表 -->
+          <ItemsControl ItemsSource="{Binding Children}" Margin="10,0,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="6" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- 叶子模板：具体材质热阻块 -->
+    <DataTemplate DataType="{x:Type models:ThermalBlockNode}">
+      <Border Background="#182338"
+              BorderBrush="#293A56"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="10,8">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="Auto,165,155,104,104,*,Auto" ColumnSpacing="8">
+            <!-- 物质色标 -->
+            <Border Grid.Column="0"
+                    Width="10" Height="30"
+                    CornerRadius="4"
+                    Background="{Binding ColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+                    VerticalAlignment="Center" />
+
+            <!-- 选择材质 -->
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding #ThermalPageRoot.((vm:ThermalCalculatorViewModel)DataContext).AllElements, FallbackValue={x:Null}}"
+                      SelectedItem="{Binding Element}"
+                      HorizontalAlignment="Stretch"
+                      FontSize="12">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:OniElement">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Width="9" Height="9" CornerRadius="2"
+                            Background="{Binding ColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+                    <TextBlock Text="{Binding Name}" FontSize="12" />
+                    <TextBlock Text="{Binding ThermalConductivity, StringFormat=(TC:{0:0.###})}" FontSize="10.5" Foreground="#64748B" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <!-- 选择方块类型 -->
+            <ComboBox Grid.Column="2"
+                      ItemsSource="{x:Static models:ThermalBlockNode.StructureOptions}"
+                      SelectedValue="{Binding StructureType}"
+                      SelectedValueBinding="{Binding Value}"
+                      HorizontalAlignment="Stretch"
+                      FontSize="12" />
+
+            <!-- 块数 -->
+            <StackPanel Grid.Column="3" Spacing="1">
+              <TextBlock Text="块数 (格)" FontSize="10" Foreground="#64748B" />
+              <NumericUpDown Value="{Binding Count}"
+                             Minimum="1"
+                             Maximum="200"
+                             Increment="1"
+                             FormatString="0"
+                             FontSize="12" />
+            </StackPanel>
+
+            <!-- 接触面倍率 -->
+            <StackPanel Grid.Column="4" Spacing="1">
+              <TextBlock Text="接触面倍率" FontSize="10" Foreground="#64748B" />
+              <NumericUpDown Value="{Binding AreaMultiplier}"
+                             Minimum="0.1"
+                             Maximum="50"
+                             Increment="0.5"
+                             FormatString="0.#"
+                             FontSize="12" />
+            </StackPanel>
+
+            <!-- 实时计算摘要 -->
+            <StackPanel Grid.Column="5" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="2">
+              <TextBlock FontSize="11.5" HorizontalAlignment="Right">
+                <Run Text="热阻 " Foreground="#94A3B8" />
+                <Run Text="{Binding ResistanceDisplay}" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <Run Text="  ·  温降 " Foreground="#94A3B8" />
+                <Run Text="{Binding DeltaTDisplay}" FontWeight="SemiBold" Foreground="#F59E0B" />
+              </TextBlock>
+              <TextBlock FontSize="11" HorizontalAlignment="Right" Foreground="#94A3B8">
+                <Run Text="热流 " />
+                <Run Text="{Binding HeatFlowDisplay}" Foreground="#38BDF8" FontWeight="SemiBold" />
+                <Run Text="  ·  占比 " />
+                <Run Text="{Binding ShareDisplay}" Foreground="#10B981" FontWeight="SemiBold" />
+              </TextBlock>
+            </StackPanel>
+
+            <!-- 删除按钮 -->
+            <Button Grid.Column="6"
+                    Classes="danger"
+                    Content="×"
+                    FontSize="13"
+                    Padding="9,4"
+                    VerticalAlignment="Center"
+                    Command="{Binding #ThermalPageRoot.((vm:ThermalCalculatorViewModel)DataContext).RemoveNodeCommand, FallbackValue={x:Null}}"
+                    CommandParameter="{Binding}" />
+          </Grid>
+
+          <!-- 可视化传导面砖块条（例如 钢-钢-钢） -->
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="18,0,0,0">
+            <TextBlock Text="传导面:" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <ItemsControl ItemsSource="{Binding TileTokens}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:TileTokenItem">
+                  <Border Background="{Binding ColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+                          CornerRadius="4"
+                          Padding="7,2">
+                    <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="Bold" Foreground="#0B1120" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border IsVisible="{Binding HasOverflowTiles}"
+                    Background="#24324A"
+                    CornerRadius="4"
+                    Padding="6,2">
+              <TextBlock Text="{Binding OverflowText}" FontSize="11" Foreground="#CBD5E1" />
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid RowDefinitions="Auto,Auto,*" Margin="22,18,22,18" RowSpacing="12">
+    <!-- 顶部标题栏与快捷预设 -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Spacing="3">
+        <TextBlock Text="热量与热阻计算器"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="{StaticResource OniTextPrimaryBrush}" />
+        <TextBlock Text="设定温差并自由组合串联 / 并联传导面，实时计算总热阻、等效导热率、传热率与各段温降"
+                   FontSize="12.5"
+                   Foreground="{StaticResource OniTextSecondaryBrush}" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="subtle" Content="预设: 钢×3+铜×2+钢×2+铜" Command="{Binding LoadUserExamplePresetCommand}" FontSize="12" />
+        <Button Classes="subtle" Content="预设: 串并联混合桥" Command="{Binding LoadSeriesParallelPresetCommand}" FontSize="12" />
+        <Button Classes="subtle" Content="预设: 双层隔热墙" Command="{Binding LoadInsulationWallPresetCommand}" FontSize="12" />
+        <Button Classes="danger" Content="清空" Command="{Binding ClearNetworkCommand}" FontSize="12" />
+      </StackPanel>
+    </Grid>
+
+    <!-- 第一行：温差设定 + 计算模型 + 快捷传导序列生成 -->
+    <Border Grid.Row="1" Classes="card">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="150,150,150,240,*" ColumnSpacing="12">
+          <StackPanel Grid.Column="0" Spacing="4">
+            <TextBlock Text="热端温度 T₁ (°C)" FontSize="11.5" Foreground="#F59E0B" FontWeight="SemiBold" />
+            <NumericUpDown Value="{Binding HotTemperature}" Minimum="-273" Maximum="5000" Increment="10" FormatString="0.##" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Spacing="4">
+            <TextBlock Text="冷端温度 T₂ (°C)" FontSize="11.5" Foreground="#38BDF8" FontWeight="SemiBold" />
+            <NumericUpDown Value="{Binding ColdTemperature}" Minimum="-273" Maximum="5000" Increment="10" FormatString="0.##" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Spacing="4">
+            <TextBlock Text="设定温差 ΔT (°C)" FontSize="11.5" Foreground="#10B981" FontWeight="SemiBold" />
+            <NumericUpDown Value="{Binding DeltaT}" Minimum="0" Maximum="5000" Increment="10" FormatString="0.##" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="3" Spacing="4">
+            <TextBlock Text="计算物理模型" FontSize="11.5" Foreground="{StaticResource OniTextSecondaryBrush}" FontWeight="SemiBold" />
+            <ComboBox ItemsSource="{Binding ModelOptions}"
+                      SelectedItem="{Binding SelectedModelOption}"
+                      HorizontalAlignment="Stretch" />
+          </StackPanel>
+
+          <!-- 快捷序列解析输入 -->
+          <StackPanel Grid.Column="4" Spacing="4">
+            <TextBlock Text="快速传导面序列（如 钢-钢-钢-铜-铜-钢-钢-铜 或 钢x3+铜x2）"
+                       FontSize="11.5"
+                       Foreground="{StaticResource OniTextSecondaryBrush}"
+                       FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Grid.Column="0"
+                       Text="{Binding SequenceInput}"
+                       PlaceholderText="输入材质序列..." />
+              <Button Grid.Column="1"
+                      Classes="primary"
+                      Content="生成传导链"
+                      Command="{Binding ApplySequenceCommand}" />
+            </Grid>
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Text="{Binding SequenceStatusMessage}"
+                   FontSize="11.5"
+                   Foreground="{StaticResource OniTextMutedBrush}" />
+      </StackPanel>
+    </Border>
+
+    <!-- 主体：左侧串并联网络编辑器 + 右侧结果仪表盘 -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,360" ColumnSpacing="14">
+      <!-- 左侧：可嵌套的串并联热阻网络 -->
+      <Border Grid.Column="0" Classes="card" Padding="12">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="2,0,2,10">
+            <TextBlock Text="热阻网络拓扑（支持任意层级串联 / 并联嵌套）"
+                       FontSize="13.5"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding TotalTileCount, StringFormat=共 {0} 格传导单元}"
+                       FontSize="12"
+                       Foreground="{StaticResource OniTextSecondaryBrush}"
+                       VerticalAlignment="Center" />
+          </Grid>
+
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ContentControl Content="{Binding RootGroup}" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- 右侧：实时计算结果与热阻分布明细 -->
+      <DockPanel Grid.Column="1" LastChildFill="True">
+        <!-- 核心指标卡片组 -->
+        <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
+          <Border Classes="stat-card" BorderBrush="#0284C7">
+            <StackPanel Spacing="3">
+              <TextBlock Text="总传热率 (Q = ΔT / R)" FontSize="11.5" Foreground="#94A3B8" />
+              <TextBlock Text="{Binding TotalHeatFlowDisplay}"
+                         FontSize="24"
+                         FontWeight="Bold"
+                         Foreground="#38BDF8" />
+              <TextBlock Text="{Binding EquipmentReferenceText}"
+                         FontSize="11"
+                         Foreground="#10B981" />
+            </StackPanel>
+          </Border>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Border Grid.Column="0" Classes="stat-card">
+              <StackPanel Spacing="3">
+                <TextBlock Text="总热阻 R (°C·s/DTU)" FontSize="11" Foreground="#94A3B8" />
+                <TextBlock Text="{Binding TotalResistanceDisplay}"
+                           FontSize="17"
+                           FontWeight="Bold"
+                           Foreground="#F59E0B" />
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Classes="stat-card">
+              <StackPanel Spacing="3">
+                <TextBlock Text="等效热导 (1/R)" FontSize="11" Foreground="#94A3B8" />
+                <TextBlock Text="{Binding EffectiveConductivityDisplay}"
+                           FontSize="13.5"
+                           FontWeight="SemiBold"
+                           Foreground="#E2E8F0"
+                           TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </StackPanel>
+
+        <!-- 逐段热阻与温降分布明细 -->
+        <Border Classes="card">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top"
+                       Text="各段热阻与温降分布明细"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,10" />
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding BreakdownItems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:ThermalBreakdownItem">
+                    <Border Background="#111A2B"
+                            BorderBrush="#223149"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="10,8"
+                            Margin="0,0,0,8">
+                      <StackPanel Spacing="5">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                          <Border Grid.Column="0" Width="9" Height="9" CornerRadius="2"
+                                  Background="{Binding ColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+                                  VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1"
+                                     Text="{Binding PathLabel}"
+                                     FontSize="12"
+                                     FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2"
+                                     Text="{Binding ShareDisplay}"
+                                     FontSize="12"
+                                     FontWeight="Bold"
+                                     Foreground="#10B981" />
+                        </Grid>
+
+                        <!-- 占比进度条 -->
+                        <Border Height="5" CornerRadius="3" Background="#1E293B" HorizontalAlignment="Stretch">
+                          <Border Height="5" CornerRadius="3"
+                                  HorizontalAlignment="Left"
+                                  Background="{Binding ColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+                                  Width="{Binding ResistanceSharePercent, Converter={x:Static conv:PercentToWidthConverter.Instance}, ConverterParameter=290}" />
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*,*" Margin="0,1,0,0">
+                          <TextBlock Grid.Column="0" FontSize="11" Foreground="#94A3B8">
+                            <Run Text="R: " />
+                            <Run Text="{Binding ResistanceDisplay}" Foreground="#E2E8F0" />
+                          </TextBlock>
+                          <TextBlock Grid.Column="1" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center">
+                            <Run Text="ΔT: " />
+                            <Run Text="{Binding DeltaTDisplay}" Foreground="#F59E0B" />
+                          </TextBlock>
+                          <TextBlock Grid.Column="2" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Right">
+                            <Run Text="Q: " />
+                            <Run Text="{Binding HeatFlowDisplay}" Foreground="#38BDF8" />
+                          </TextBlock>
+                        </Grid>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</UserControl>
